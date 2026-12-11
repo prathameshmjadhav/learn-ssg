@@ -18,7 +18,7 @@ def split_nodes_delimiter(
 
         node_split = node.text.split(delimiter)
         if is_markdown_invalid(node_split):
-            raise Exception("not a valid markdown")
+            raise ValueError("not a valid markdown")
         else:
             node_list = []
             for split_number in range(len(node_split)):
@@ -40,3 +40,72 @@ def extract_markdown_images(text: str) -> list[tuple[str, str]]:
 def extract_markdown_links(text: str) -> list[tuple[str, str]]:
     matches = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
     return matches
+
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    new_nodes = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT:
+            new_nodes.extend([node])
+            continue
+        matches = extract_markdown_images(node.text)
+
+        if len(matches) == 0:
+            new_nodes.extend([node])
+            continue
+
+        node_list = []
+        node_text = node.text
+        for i, (img, img_link) in enumerate(matches):
+            section = node_text.split(f"![{img}]({img_link})", maxsplit=1)
+
+            if section[0] == "":
+                node_list.append(
+                    TextNode(text=img, text_type=TextType.IMAGE, url=img_link)
+                )
+
+            else:
+                node_list.append(TextNode(text=section[0], text_type=TextType.TEXT))
+                node_list.append(
+                    TextNode(text=img, text_type=TextType.IMAGE, url=img_link)
+                )
+            node_text = section[1]
+
+        if node_text != "":
+            node_list.append(TextNode(text=node_text, text_type=TextType.TEXT))
+        new_nodes.extend(node_list)
+    return new_nodes
+
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    new_nodes = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT:
+            new_nodes.extend([node])
+            continue
+        matches = extract_markdown_links(node.text)
+
+        if len(matches) == 0:
+            new_nodes.extend([node])
+            continue
+
+        node_list = []
+        node_text = node.text
+        for i, (txt, txt_link) in enumerate(matches):
+            section = node_text.split(f"[{txt}]({txt_link})", maxsplit=1)
+
+            if section[0] == "":
+                node_list.append(
+                    TextNode(text=txt, text_type=TextType.LINK, url=txt_link)
+                )
+
+            else:
+                node_list.append(TextNode(text=section[0], text_type=TextType.TEXT))
+                node_list.append(
+                    TextNode(text=txt, text_type=TextType.LINK, url=txt_link)
+                )
+            node_text = section[1]
+        if node_text != "":
+            node_list.append(TextNode(text=node_text, text_type=TextType.TEXT))
+        new_nodes.extend(node_list)
+    return new_nodes
