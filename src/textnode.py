@@ -45,4 +45,4 @@ def text_node_to_html_node(text_node: TextNode) -> LeafNode:
     if text_node.text_type == TextType.IMAGE:
         return LeafNode("img", "", {"src": f"{text_node.url}", "alt": text_node.text})
 
-    raise Exception("Not a valid text_node")  # noqa: TRY002
+    raise ValueError("Not a valid text_node")
