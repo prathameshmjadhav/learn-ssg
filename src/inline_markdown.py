@@ -109,3 +109,14 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
             node_list.append(TextNode(text=node_text, text_type=TextType.TEXT))
         new_nodes.extend(node_list)
     return new_nodes
+
+
+def text_to_textnodes(text: str) -> list[TextNode]:
+    nodes = [TextNode(text, TextType.TEXT)]
+    bold_node = split_nodes_delimiter(nodes, "**", text_type=TextType.BOLD)
+    italic_node = split_nodes_delimiter(bold_node, "_", text_type=TextType.ITALIC)
+    code_node = split_nodes_delimiter(italic_node, "`", text_type=TextType.CODE)
+    image_node = split_nodes_image(code_node)
+    link_node = split_nodes_link(image_node)
+
+    return link_node
